@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BK Tournament | Slot Booking</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif;background:#070910;color:#fff;line-height:1.5}
+nav{position:sticky;top:0;z-index:20;background:#0b0e16ee;backdrop-filter:blur(12px);border-bottom:1px solid #252b38;padding:14px 5%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:1000;font-size:22px;color:#ffad00}.logo span{color:#fff}
+nav a{color:#ddd;text-decoration:none;font-weight:700;margin-left:15px;font-size:14px}
+.hero{min-height:65vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 20px;background:radial-gradient(circle at 50% 20%,#633400 0,#17120e 25%,#0a0d14 65%,#070910 100%)}
+.badge{display:inline-block;padding:7px 13px;border:1px solid #ffad00;border-radius:999px;color:#ffad00;font-weight:900;font-size:12px;letter-spacing:2px}
+.hero h1{font-size:clamp(44px,11vw,92px);line-height:.95;margin:18px 0 14px;text-shadow:0 10px 30px #000}.hero h1 span{color:#ffad00}
+.hero p{max-width:700px;margin:auto;color:#c5c9d2;font-size:17px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:14px 23px;margin:8px 4px;background:#ffad00;color:#111;text-decoration:none;font-weight:900;cursor:pointer}
+.btn.secondary{background:#171d28;color:#fff;border:1px solid #303848}
+.btn.danger{background:#d83b3b;color:#fff}
+section{max-width:1150px;margin:auto;padding:55px 5%}
+.title{text-align:center;margin-bottom:28px}.title h2{font-size:34px}.title p{color:#9299a7;margin-top:4px}
+.card{background:#111620;border:1px solid #252c39;border-radius:16px;padding:22px;box-shadow:0 12px 35px #0005}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.card h3{color:#ffad00;font-size:14px;margin-bottom:7px}.big{font-size:25px;font-weight:900}
+.slots-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.counter{font-size:18px;font-weight:900}.counter span{color:#ffad00}
+.slot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.slot{border:1px solid #303847;background:#111620;border-radius:14px;padding:18px 10px;text-align:center;cursor:pointer;transition:.2s}
+.slot:hover{transform:translateY(-2px);border-color:#ffad00}
+.slot.available{border-color:#315b38}.slot.available .status{color:#83d38e}
+.slot.booked{border-color:#8c3030;background:#181014;cursor:not-allowed}.slot.booked .status{color:#ff7070}
+.slot.selected{border-color:#ffad00;box-shadow:0 0 0 2px #ffad00aa}.slot-number{font-size:26px;font-weight:1000}.status{font-size:12px;font-weight:900}
+form{max-width:650px;margin:auto;display:grid;gap:12px}
+input,textarea{width:100%;padding:14px 15px;border-radius:10px;border:1px solid #303747;background:#0c111a;color:#fff;font-size:15px;outline:none}
+input:focus,textarea:focus{border-color:#ffad00}textarea{min-height:90px;resize:vertical}
+.notice,.success,.error{max-width:650px;margin:15px auto 0;padding:13px;border-radius:10px;text-align:center}
+.notice{background:#151b26;border:1px solid #303847;color:#cbd0da}.success{display:none;background:#102014;border:1px solid #315b38;color:#b9e4bf}.error{display:none;background:#241214;border:1px solid #71333a;color:#ffb4ba}
+.payment{max-width:650px;margin:auto;text-align:center;background:linear-gradient(145deg,#18140c,#111620);border:1px solid #ffad00;border-radius:18px;padding:25px}
+.price{font-size:38px;color:#ffad00;font-weight:1000}.upi{margin:15px 0;font-weight:900}
+.admin{display:none}.admin-box{max-width:1050px;margin:auto}.admin-login{max-width:450px;margin:auto}
+.admin-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}.admin-table th,.admin-table td{border:1px solid #303847;padding:10px;text-align:left}.admin-table th{color:#ffad00;background:#151b26}
+.small-btn{padding:7px 9px;border-radius:7px;border:0;font-weight:800;cursor:pointer;margin:2px}.approve{background:#315b38;color:#fff}.remove{background:#71333a;color:#fff}
+footer{text-align:center;padding:28px 15px;border-top:1px solid #202632;background:#05070b;color:#858d9b}
+@media(max-width:650px){nav div:last-child{display:none}.slot-grid{grid-template-columns:repeat(2,1fr)}section{padding:45px 5%}.title h2{font-size:29px}.admin-table{font-size:11px}.admin-table th,.admin-table td{padding:6px}}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="logo">BK <span>TOURNAMENT</span></div>
+ <div><a href="#slots">Slots</a><a href="#payment">Payment</a><a href="#rules">Rules</a><a href="#register">Register</a><a href="#admin">Admin</a></div>
+</nav>
+
+<header class="hero">
+ <div>
+  <div class="badge">FREE FIRE TOURNAMENT</div>
+  <h1>BK <span>TOURNAMENT</span></h1>
+  <p>12 slots full hone ke baad hi tournament start hoga. Rules read karke apna squad slot reserve karo.</p>
+  <a class="btn" href="#slots">BOOK SLOT</a>
+  <a class="btn secondary" href="#register">REGISTER NOW</a>
+ </div>
+</header>
+
+<section id="slots">
+ <div class="title"><h2>🔥 Live Slot Booking</h2><p>Available slot par tap karke select karein.</p></div>
+ <div class="slots-head">
+  <div class="counter"><span id="bookedCount">0</span>/12 SLOTS BOOKED</div>
+  <div id="fullText" class="notice" style="margin:0;padding:8px 12px">🟢 Slots available</div>
+ </div>
+ <div id="slotGrid" class="slot-grid"></div>
+</section>
+
+<section>
+ <div class="grid">
+  <div class="card"><h3>💰 ENTRY FEES</h3><div class="big">₹50</div></div>
+  <div class="card"><h3>🏆 BOOYAH</h3><div class="big">₹200</div></div>
+  <div class="card"><h3>🥈 SECOND</h3><div class="big">₹100</div></div>
+  <div class="card"><h3>🥉 THIRD</h3><div class="big">₹50</div></div>
+  <div class="card"><h3>🗺️ MAP</h3><div class="big">BERMUDA</div></div>
+  <div class="card"><h3>🎮 CHARACTER SKILL</h3><div class="big">ON</div></div>
+ </div>
+</section>
+
+<section id="rules">
+  <div class="title"><h2>📜 BK TOURNAMENT RULES</h2><p>Tournament rules ko dhyan se read karein</p></div>
+  <div class="card" style="max-width:900px;margin:auto">
+   <ul style="display:grid;gap:12px;padding-left:22px;color:#e8ebf0;font-size:16px">
+    <li>🗺️ <strong>MAP:</strong> BERMUDA</li>
+    <li>🎮 <strong>CHARACTER SKILL:</strong> ON</li>
+    <li>🔄 <strong>REVIVE POINT:</strong> ON</li>
+    <li>🪙 <strong>TOKEN POINT:</strong> ON</li>
+    <li>🧱 <strong>LIMITED GLOO WALL:</strong> ON</li>
+    <li>🚫 <strong>PANEL / HACKER TEAM:</strong> DISQUALIFY</li>
+    <li>⚠️ Kisi bhi team mein panel ya hacker activity dikhti hai, to us team ko <strong>PERMANENTLY BK TOURNAMENT SE BAN</strong> kar diya jayega.</li>
+    <li>🏁 <strong>12 SLOT FULL HONE KE BAAD HI TOURNAMENT START HOGA.</strong></li>
+    <li>💰 Agar <strong>12 SLOT FULL NAHI HOTE</strong>, to aapka payment <strong>REFUND</strong> kar diya jayega.</li>
+   </ul>
+  </div>
+ </section>
+
+ <section id="payment">
+ <div class="title"><h2>💳 Entry Payment</h2><p>Slot booking ke liye ₹50 entry fee. 12 slots full nahi hone par payment refund hoga.</p></div>
+ <div class="payment">
+  <div>ENTRY FEE</div><div class="price">₹50</div>
+  <div class="upi">UPI ID: <span id="upiText">YOUR-UPI-ID@upi</span></div>
+  <button class="btn" onclick="copyUPI()">COPY UPI</button>
+  <a class="btn secondary" id="upiPay" href="#">PAY ₹50 WITH UPI 📲</a>
+  <p style="color:#999;margin-top:10px;font-size:13px">Code me YOUR-UPI-ID@upi ko apni real UPI ID se replace karein.</p>
+ </div>
+</section>
+
+<section id="register">
+ <div class="title"><h2>📝 Register Your Squad</h2><p>Pehle slot select karein, phir form submit karein.</p></div>
+ <div id="selectedNotice" class="notice">⚠️ Abhi koi slot select nahi kiya.</div>
+ <form id="regForm">
+  <input id="teamName" required placeholder="Team Name">
+  <input id="captain" required placeholder="Captain Name">
+  <input id="player1" required placeholder="Player 1">
+  <input id="player2" required placeholder="Player 2">
+  <input id="player3" required placeholder="Player 3">
+  <input id="player4" required placeholder="Player 4">
+  <input id="phone" required inputmode="tel" placeholder="WhatsApp Number">
+  <input id="txn" placeholder="Payment Transaction ID (optional)">
+  <textarea id="note" placeholder="Extra Note (optional)"></textarea>
+  <button class="btn" type="submit">CONFIRM SLOT & REGISTER 🚀</button>
+ </form>
+ <div id="error" class="error"></div>
+ <div id="success" class="success"></div>
+</section>
+
+<section id="admin" class="admin">
+ <div class="title"><h2>🔐 Admin Panel</h2><p>Registration aur slots manage karein.</p></div>
+ <div class="admin-box">
+  <div id="adminLogin" class="admin-login card">
+   <input id="adminPass" type="password" placeholder="Admin Password">
+   <button class="btn" onclick="loginAdmin()">LOGIN</button>
+   <p style="color:#9299a7;font-size:12px;margin-top:8px">Demo password: <strong>BKADMIN2026</strong></p>
+  </div>
+  <div id="adminDashboard" style="display:none">
+   <div class="grid">
+    <div class="card"><h3>BOOKED</h3><div class="big" id="adminBooked">0/12</div></div>
+    <div class="card"><h3>AVAILABLE</h3><div class="big" id="adminAvailable">12</div></div>
+   </div>
+   <div class="card" style="margin-top:16px;overflow:auto">
+    <button class="btn danger" onclick="resetAll()">RESET ALL BOOKINGS</button>
+    <button class="btn secondary" onclick="logoutAdmin()">LOGOUT</button>
+    <table class="admin-table">
+     <thead><tr><th>Slot</th><th>Team</th><th>Captain</th><th>WhatsApp</th><th>Payment</th><th>Action</th></tr></thead>
+     <tbody id="adminRows"></tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer>© 2026 BK TOURNAMENT • FREE FIRE COMMUNITY TOURNAMENT</footer>
+
+<script>
+/*
+  SLOT BOOKING STORAGE
+  This version stores bookings in the browser using localStorage.
+  For a real multi-device tournament, connect this same UI to Firebase/Supabase.
+*/
+const TOTAL_SLOTS = 12;
+const ENTRY_FEE = 50;
+const UPI_ID = "YOUR-UPI-ID@upi";
+const ADMIN_PASSWORD = "BKADMIN2026";
+const DB_KEY = "bkTournamentBookingsV1";
+let selectedSlot = null;
+
+document.getElementById("upiText").textContent = UPI_ID;
+document.getElementById("upiPay").href =
+ "upi://pay?pa="+encodeURIComponent(UPI_ID)+
+ "&pn="+encodeURIComponent("BK Tournament")+
+ "&am="+ENTRY_FEE+"&cu=INR&tn="+encodeURIComponent("BK Tournament Entry Fee");
+
+function getBookings(){
+ try{return JSON.parse(localStorage.getItem(DB_KEY)) || {}}
+ catch(e){return {}}
+}
+function saveBookings(data){localStorage.setItem(DB_KEY,JSON.stringify(data))}
+function renderSlots(){
+ const bookings=getBookings(), grid=document.getElementById("slotGrid");
+ grid.innerHTML="";
+ let booked=0;
+ for(let i=1;i<=TOTAL_SLOTS;i++){
+  const b=bookings[i];
+  if(b) booked++;
+  const div=document.createElement("div");
+  div.className="slot "+(b?"booked":"available")+(selectedSlot===i&&!b?" selected":"");
+  div.innerHTML=`<div class="slot-number">SLOT ${i}</div><div class="status">${b?"🔴 "+escapeHTML(b.team):"🟢 AVAILABLE"}</div>`;
+  if(!b) div.onclick=()=>selectSlot(i);
+  grid.appendChild(div);
+ }
+ document.getElementById("bookedCount").textContent=booked;
+ const full=booked>=TOTAL_SLOTS;
+ document.getElementById("fullText").innerHTML=full?"🔴 ALL SLOTS FULL":"🟢 Slots available";
+ if(full) document.getElementById("fullText").style.color="#ff7070";
+ renderAdmin();
+}
+function selectSlot(n){
+ selectedSlot=n;
+ document.getElementById("selectedNotice").innerHTML="✅ Selected: <strong>SLOT "+n+"</strong>. Ab form fill karein.";
+ document.getElementById("selectedNotice").scrollIntoView({behavior:"smooth",block:"center"});
+ renderSlots();
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+document.getElementById("regForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const error=document.getElementById("error"), success=document.getElementById("success");
+ error.style.display="none"; success.style.display="none";
+ if(!selectedSlot){error.textContent="Pehle ek available slot select karein.";error.style.display="block";return}
+ const bookings=getBookings();
+ if(bookings[selectedSlot]){error.textContent="Ye slot abhi kisi aur ne book kar liya hai. Dusra slot select karein.";renderSlots();return}
+ const phone=document.getElementById("phone").value.trim();
+ const duplicate=Object.values(bookings).some(b=>b.phone===phone);
+ if(duplicate){error.textContent="Ye WhatsApp number already registered hai.";error.style.display="block";return}
+ const booking={
+  team:document.getElementById("teamName").value.trim(),
+  captain:document.getElementById("captain").value.trim(),
+  p1:document.getElementById("player1").value.trim(),
+  p2:document.getElementById("player2").value.trim(),
+  p3:document.getElementById("player3").value.trim(),
+  p4:document.getElementById("player4").value.trim(),
+  phone:phone,
+  txn:document.getElementById("txn").value.trim()||"Pending",
+  note:document.getElementById("note").value.trim(),
+  time:new Date().toLocaleString()
+ };
+ bookings[selectedSlot]=booking;
+ saveBookings(bookings);
+ success.innerHTML="🎉 <strong>SLOT "+selectedSlot+" BOOKED!</strong><br>"+escapeHTML(booking.team)+" successfully registered.";
+ success.style.display="block";
+ const msg=`🔥 BK TOURNAMENT SLOT BOOKING 🔥
+
+Slot: ${selectedSlot}
+Team: ${booking.team}
+Captain: ${booking.captain}
+
+Player 1: ${booking.p1}
+Player 2: ${booking.p2}
+Player 3: ${booking.p3}
+Player 4: ${booking.p4}
+
+WhatsApp: ${booking.phone}
+Payment/Txn ID: ${booking.txn}
+Entry Fee: ₹50
+Map: Bermuda`;
+ window.open("https://wa.me/916353938112?text="+encodeURIComponent(msg),"_blank");
+ this.reset();
+ selectedSlot=null;
+ document.getElementById("selectedNotice").textContent="⚠️ Abhi koi slot select nahi kiya.";
+ renderSlots();
+});
+function copyUPI(){
+ navigator.clipboard?.writeText(UPI_ID);
+ alert("UPI ID copied: "+UPI_ID);
+}
+function loginAdmin(){
+ if(document.getElementById("adminPass").value===ADMIN_PASSWORD){
+  sessionStorage.setItem("bkAdmin","1");
+  showAdmin();
+ }else alert("Wrong admin password.");
+}
+function showAdmin(){
+ document.getElementById("adminLogin").style.display="none";
+ document.getElementById("adminDashboard").style.display="block";
+ renderAdmin();
+}
+function logoutAdmin(){
+ sessionStorage.removeItem("bkAdmin");
+ document.getElementById("adminLogin").style.display="block";
+ document.getElementById("adminDashboard").style.display="none";
+}
+function renderAdmin(){
+ const rows=document.getElementById("adminRows"); if(!rows)return;
+ const bookings=getBookings(); rows.innerHTML="";
+ Object.keys(bookings).sort((a,b)=>a-b).forEach(slot=>{
+  const b=bookings[slot];
+  rows.innerHTML+=`<tr>
+   <td><strong>${slot}</strong></td><td>${escapeHTML(b.team)}</td>
+   <td>${escapeHTML(b.captain)}</td><td>${escapeHTML(b.phone)}</td>
+   <td>${escapeHTML(b.txn)}</td>
+   <td><button class="small-btn remove" onclick="removeBooking(${slot})">RELEASE</button></td>
+  </tr>`;
+ });
+ const count=Object.keys(bookings).length;
+ document.getElementById("adminBooked").textContent=count+"/12";
+ document.getElementById("adminAvailable").textContent=TOTAL_SLOTS-count;
+}
+function removeBooking(slot){
+ if(!confirm("Release SLOT "+slot+"?"))return;
+ const b=getBookings(); delete b[slot]; saveBookings(b);
+ renderSlots();
+}
+function resetAll(){
+ if(!confirm("Saare bookings delete karne hain?"))return;
+ localStorage.removeItem(DB_KEY);selectedSlot=null;renderSlots();
+}
+if(sessionStorage.getItem("bkAdmin")==="1")showAdmin();
+renderSlots();
+</script>
+</body>
+</html>
